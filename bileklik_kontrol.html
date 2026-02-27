@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bileklik Kontrol – Vialand</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --blue: #1A5EA8;
+    --red: #C62828;
+    --yellow: #F9A825;
+    --teal: #1B5E20;
+    --light: #f0f4fa;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--blue);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .logo-area h1 {
+    font-size: 28px;
+    font-weight: 900;
+    color: white;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .logo-area p {
+    color: rgba(255,255,255,0.65);
+    font-size: 14px;
+    margin-top: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .card {
+    background: white;
+    border-radius: 28px;
+    padding: 40px 36px 36px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+  }
+
+  .input-label {
+    display: block;
+    font-size: 15px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 12px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .date-input {
+    width: 100%;
+    font-family: 'Nunito', sans-serif;
+    font-size: 26px;
+    font-weight: 900;
+    text-align: center;
+    padding: 18px 20px;
+    border: 3px solid #ddd;
+    border-radius: 16px;
+    color: #111;
+    background: #fafafa;
+    outline: none;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .date-input:focus {
+    border-color: var(--blue);
+    background: white;
+  }
+
+  .result-box {
+    margin-top: 28px;
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    display: none;
+    animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.7); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+  }
+
+  .result-box.show { display: block; }
+
+  .result-emoji {
+    font-size: 72px;
+    line-height: 1;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .result-label {
+    font-size: 36px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .result-age {
+    font-size: 18px;
+    font-weight: 700;
+    opacity: 0.75;
+    margin-bottom: 4px;
+  }
+
+  .result-info {
+    font-size: 14px;
+    opacity: 0.6;
+    margin-top: 8px;
+  }
+
+  /* Color themes */
+  .res-red    { background: #FFEBEE; color: var(--red); }
+  .res-yellow { background: #FFFDE7; color: #B8860B; }
+  .res-blue   { background: #E3F2FD; color: #0D47A1; }
+  .res-green  { background: #E8F5E9; color: var(--teal); }
+  .res-none   { background: #ECEFF1; color: #455A64; }
+
+  .reset-btn {
+    display: none;
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .reset-btn:active { transform: scale(0.97); }
+  .reset-btn.show { display: block; }
+  .reset-btn:hover { background: #14488a; }
+
+  .footer {
+    margin-top: 20px;
+    color: rgba(255,255,255,0.4);
+    font-size: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="logo-area">
+  <h1>🎟 Vialand</h1>
+  <p>Bileklik Kontrol Sistemi</p>
+</div>
+
+<div class="card">
+  <label class="input-label" for="dob">Doğum Tarihini Gir</label>
+  <input 
+    type="date" 
+    id="dob" 
+    class="date-input"
+    onchange="hesapla(this.value)"
+  />
+
+  <div class="result-box" id="result">
+    <span class="result-emoji" id="res-emoji"></span>
+    <div class="result-label" id="res-label"></div>
+    <div class="result-age" id="res-age"></div>
+    <div class="result-info" id="res-info"></div>
+  </div>
+
+  <button class="reset-btn" id="reset-btn" onclick="sifirla()">↩ Yeni Misafir</button>
+</div>
+
+<div class="footer">Misafir İlişkileri Departmanı</div>
+
+<script>
+function hesapla(dogumTarihi) {
+  if (!dogumTarihi) return;
+
+  const bugun = new Date();
+  const dogum = new Date(dogumTarihi);
+
+  // Gelecek tarih kontrolü
+  if (dogum > bugun) {
+    sonucGoster('❓', 'Geçersiz Tarih', '', '', 'res-none');
+    return;
+  }
+
+  // Tam yaş hesabı
+  let yas = bugun.getFullYear() - dogum.getFullYear();
+  const ayFark = bugun.getMonth() - dogum.getMonth();
+  if (ayFark < 0 || (ayFark === 0 && bugun.getDate() < dogum.getDate())) {
+    yas--;
+  }
+
+  let emoji, renk, bileklik, bilgi, tema;
+
+  if (yas >= 0 && yas <= 4) {
+    emoji = '🔴';
+    renk = 'Kırmızı Bileklik';
+    bileklik = `${yas} yaşında`;
+    bilgi = '0–4 yaş grubu';
+    tema = 'res-red';
+  } else if (yas === 5) {
+    emoji = '🟡';
+    renk = 'Sarı Bileklik';
+    bileklik = `${yas} yaşında`;
+    bilgi = '5 yaş grubu';
+    tema = 'res-yellow';
+  } else if (yas === 6 || yas === 7) {
+    emoji = '🔵';
+    renk = 'Mavi Bileklik';
+    bileklik = `${yas} yaşında`;
+    bilgi = '6–7 yaş grubu';
+    tema = 'res-blue';
+  } else if (yas >= 8 && yas <= 11) {
+    emoji = '🟢';
+    renk = 'Yeşil Bileklik';
+    bileklik = `${yas} yaşında`;
+    bilgi = '8–11 yaş grubu';
+    tema = 'res-green';
+  } else {
+    emoji = '✅';
+    renk = 'Bileklik Yok';
+    bileklik = `${yas} yaşında`;
+    bilgi = '12 yaş ve üzeri';
+    tema = 'res-none';
+  }
+
+  sonucGoster(emoji, renk, bileklik, bilgi, tema);
+}
+
+function sonucGoster(emoji, renk, yas, bilgi, tema) {
+  const box = document.getElementById('result');
+  box.className = 'result-box show ' + tema;
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-label').textContent = renk;
+  document.getElementById('res-age').textContent = yas;
+  document.getElementById('res-info').textContent = bilgi;
+  document.getElementById('reset-btn').className = 'reset-btn show';
+}
+
+function sifirla() {
+  document.getElementById('dob').value = '';
+  document.getElementById('result').className = 'result-box';
+  document.getElementById('reset-btn').className = 'reset-btn';
+  document.getElementById('dob').focus();
+}
+</script>
+</body>
+</html>
