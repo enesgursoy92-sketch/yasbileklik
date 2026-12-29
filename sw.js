@@ -1,5 +1,5 @@
 // Önce ağ, olmazsa kayıtlı kopya: kural değişikliği hemen ulaşır, internetsiz de çalışır.
-const ONBELLEK = 'bileklik-v2';
+const ONBELLEK = 'bileklik-v3';
 const DOSYALAR = ['./', 'index.html', 'kurallar.js', 'manifest.webmanifest',
   'icons/logo.png', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
