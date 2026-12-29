@@ -66,7 +66,7 @@
     position: absolute; left: 0; top: 0; height: 100%; border: 3px solid var(--vurgu); border-radius: 18px; pointer-events: none;
     transition: transform .32s var(--yumusak), width .32s var(--yumusak), opacity .2s;
   }
-  #hata { min-height: 26px; margin-top: 8px; font-size: 18px; font-weight: 700; color: var(--hata); }
+  #hata { min-height: 26px; margin-top: 8px; font-size: clamp(14px, 4.4vw, 18px); font-weight: 700; color: var(--hata); }
   .salla { animation: salla .4s; }
 
   .tuslar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -119,9 +119,10 @@
   .mavi { --renk: #1555c0; }
   .yok { --renk: #454b54; }
   .yok #renk { font-size: clamp(40px, 13vw, 68px); white-space: nowrap; }
-  .yok #talimat { font-size: 21px; }
+  .yok #talimat { font-size: clamp(17px, 5.4vw, 21px); white-space: nowrap; }
 
-  #kutlama { font-size: 20px; font-weight: 800; margin-top: 14px; padding: 8px 18px; border-radius: 99px; background: #fff; color: #1d2740; }
+  #selam { font-size: 20px; font-weight: 700; margin-top: 14px; padding: 8px 0; }
+  #selam.kutlama { font-size: clamp(15px, 4.6vw, 18px); font-weight: 800; padding: 8px 16px; white-space: nowrap; border-radius: 99px; background: #fff; color: #1d2740; }
 
   @keyframes zipla { from { transform: translateY(35%) scale(.6); opacity: .3; } }
   @keyframes salla { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
@@ -132,7 +133,7 @@
   .giris { animation: cik .5s .12s var(--yumusak) backwards; }
   .tuslar { animation: cik .5s .2s var(--yumusak) backwards; }
 
-  @media (max-height: 600px) { .bileklik { width: 26vh; } #yas { margin-top: 8px; } }
+  @media (max-height: 600px) { .bileklik { width: 26vh; } #yas { margin-top: 8px; } #selam { margin-top: 6px; } }
   @media (max-height: 480px) {
     .yok #renk { font-size: 40px; }
     header { padding-top: 6px; padding-bottom: 6px; border-radius: 0 0 18px 18px; }
@@ -140,7 +141,7 @@
     h1 { font-size: 16px; }
     #bugun { font-size: 13px; margin-top: 0; }
     .ust div { display: flex; align-items: center; gap: 12px; }
-    #kutlama { font-size: 16px; margin-top: 4px; padding: 4px 14px; }
+    #selam, #selam.kutlama { font-size: 16px; margin-top: 4px; padding: 4px 14px; }
     .govde { padding-top: 4px; padding-bottom: 8px; }
     h2, .bileklik { display: none; }
     #tarih span { font-size: 22px; padding: 2px 0; }
@@ -171,7 +172,7 @@
   </header>
   <div class="govde">
   <div class="giris">
-    <h2>Misafirin doğum tarihi</h2>
+    <h2>Misafirin Doğum Tarihi</h2>
     <div id="tarih" aria-live="polite">
       <span><b>G</b><b>G</b></span><span><b>A</b><b>A</b></span><span><b>Y</b><b>Y</b><b>Y</b><b>Y</b></span>
       <i id="halka"></i>
@@ -208,11 +209,11 @@
     <div id="talimat"></div>
     <div id="yas"></div>
     <div id="dogum"></div>
-    <div id="kutlama" hidden>Bugün doğum günü! 🎂</div>
+    <div id="selam"></div>
   </div>
-  <p class="not">Yaştan emin değilsen kimlik iste.</p>
-  <button id="yeni">Yeni misafir</button>
-  <button id="duzelt">Tarihi düzelt</button>
+  <p class="not">Yaştan emin değilseniz kimlik isteyin.</p>
+  <button id="yeni">Yeni Misafir</button>
+  <button id="duzelt">Tarihi Düzelt</button>
 </section>
 
 <script src="kurallar.js"></script>
@@ -264,10 +265,11 @@ function goster() {
   }
   $('sonuc').className = 'ekran ' + s.kural.kod;
   $('renk').textContent = s.kural.ad;
-  $('talimat').textContent = s.kural.kod === 'yok' ? `${s.kural.grup} için takılmaz` : 'bileklik tak';
-  $('yas').textContent = `${s.yas} yaşında`;
-  $('dogum').textContent = `Doğum: ${rakamlar.slice(0, 2)}.${rakamlar.slice(2, 4)}.${rakamlar.slice(4)}`;
-  $('kutlama').hidden = !s.dogumGunu;
+  $('talimat').textContent = s.kural.kod === 'yok' ? `${s.kural.grup} için takılmaz.` : 'Bileklik Takın';
+  $('yas').textContent = `${s.yas} Yaşında`;
+  $('dogum').textContent = `Doğum Tarihi: ${rakamlar.slice(0, 2)}.${rakamlar.slice(2, 4)}.${rakamlar.slice(4)}`;
+  $('selam').textContent = s.dogumGunu ? 'Bugün doğum günü, kutlayın! 🎂' : s.kural.selam;
+  $('selam').classList.toggle('kutlama', s.dogumGunu);
   sonucAcik = true;
   acildi = performance.now();
   $('giris').inert = true;
@@ -293,9 +295,9 @@ function acilis(kod) {
   perde = $('sonuc').animate({ clipPath: [daire(0), daire(tamDaire())] }, { duration: 380, easing: 'cubic-bezier(.3, 0, .2, 1)' });
   $('bileklik').animate({ transform: ['translateY(-40px) scale(.5) rotate(-25deg)', 'none'] }, { duration: 620, easing: YAY });
   if (kod !== 'yok') document.querySelector('.cizgi').animate({ strokeDasharray: ['0 1000', '1000 0'] }, { duration: 650, easing: 'ease-out' });
-  if (kod !== 'yok' || !$('kutlama').hidden) yildizlar();
+  if (kod !== 'yok' || $('selam').classList.contains('kutlama')) yildizlar();
   $('renk').animate({ transform: ['scale(.7)', 'none'] }, { duration: 480, easing: YAY });
-  ['talimat', 'yas', 'dogum', 'kutlama'].forEach((id, i) => $(id).animate(
+  ['talimat', 'yas', 'dogum', 'selam'].forEach((id, i) => $(id).animate(
     { transform: [`translateY(${18 + i * 8}px)`, 'none'] }, { duration: 420 + i * 60, easing: YUMUSAK }));
   $('yeni').animate({ transform: ['translateY(60px)', 'none'] }, { duration: 480, easing: YUMUSAK });
 }
