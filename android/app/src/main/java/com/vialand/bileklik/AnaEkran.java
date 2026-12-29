@@ -1,6 +1,7 @@
 package com.vialand.bileklik;
 
 import android.app.Activity;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.net.http.SslError;
@@ -8,6 +9,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.SslErrorHandler;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -46,6 +48,7 @@ public class AnaEkran extends Activity {
     @Override
     protected void onCreate(Bundle durum) {
         super.onCreate(durum);
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.zemin));
         web.getSettings().setJavaScriptEnabled(true);
@@ -112,12 +115,12 @@ public class AnaEkran extends Activity {
 
         @Override
         public void onReceivedError(WebView v, WebResourceRequest istek, WebResourceError hata) {
-            if (istek.isForMainFrame()) yereleGec();
+            if (istek.isForMainFrame()) v.post(AnaEkran.this::yereleGec);
         }
 
         @Override
         public void onReceivedHttpError(WebView v, WebResourceRequest istek, WebResourceResponse yanit) {
-            if (istek.isForMainFrame()) yereleGec();
+            if (istek.isForMainFrame()) v.post(AnaEkran.this::yereleGec);
         }
 
         /** Güvenilmeyen bağlantı asla açılmaz. */
@@ -125,6 +128,14 @@ public class AnaEkran extends Activity {
         public void onReceivedSslError(WebView v, SslErrorHandler yanit, SslError hata) {
             yanit.cancel();
             v.post(AnaEkran.this::yereleGec);
+        }
+
+        /** Bellek azalınca sistem sayfayı kapatabilir: uygulama çökmesin, ekran yeniden kurulsun. */
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail ayrinti) {
+            v.removeCallbacks(yavas);
+            v.post(AnaEkran.this::recreate);
+            return true;
         }
 
         @Override

@@ -29,6 +29,13 @@ Kaynak: EK-2, revizyon 8 Eylül 2026. Kural değişirse `kurallar.js` içindeki 
 Kurduktan sonra uygulamayı internet varken bir kez ana ekrandan aç.
 Yaş, telefonun tarihine göre hesaplanır. Telefonda tarih otomatik ayarda olmalı.
 
+## Android uygulaması
+
+`android/` canlı siteyi açan küçük bir uygulamadır. Kural değişince APK yenilemek gerekmez, siteye ulaşılamazsa içindeki kopya açılır.
+
+Derleme: `cd android && BILEKLIK_ANAHTAR=/yol/bileklik.jks BILEKLIK_SIFRE=... gradle assembleRelease`
+Anahtar depoda durmaz. Kaybolursa yeni sürüm eskisinin üstüne kurulamaz.
+
 ## Test
 
 `node --test tests/*.test.js`
