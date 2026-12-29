@@ -3,10 +3,12 @@ package com.vialand.bileklik;
 import android.app.Activity;
 import android.graphics.Color;
 import android.net.Uri;
+import android.net.http.SslError;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.SslErrorHandler;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -116,6 +118,13 @@ public class AnaEkran extends Activity {
         @Override
         public void onReceivedHttpError(WebView v, WebResourceRequest istek, WebResourceResponse yanit) {
             if (istek.isForMainFrame()) yereleGec();
+        }
+
+        /** Güvenilmeyen bağlantı asla açılmaz. */
+        @Override
+        public void onReceivedSslError(WebView v, SslErrorHandler yanit, SslError hata) {
+            yanit.cancel();
+            v.post(AnaEkran.this::yereleGec);
         }
 
         @Override
