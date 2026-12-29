@@ -15,6 +15,13 @@ Girilen tarih kaydedilmez ve hiçbir yere gönderilmez.
 
 Kaynak: EK-2, revizyon 8 Eylül 2026. Kural değişirse `kurallar.js` içindeki tabloyu ve testi güncelleyin.
 
+## Özellikler
+
+- Gece modu telefonun ayarını izler. Bileklik renkleri iki modda da aynıdır.
+- Renk tablosu, o gün her renge giren doğum tarihlerini gösterir.
+- Kullanılırken ekran kapanmaz. 2 dakika dokunulmazsa girilen tarih silinir.
+- Doğum günü olan misafirde küçük bir kutlama çıkar.
+
 ## Telefona kurma
 
 - iPhone: adresi Safari'de aç, Paylaş, Ana Ekrana Ekle.

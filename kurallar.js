@@ -19,7 +19,23 @@ function kontrolEt(gun, ay, yil, bugun = new Date()) {
   let yas = bugun.getFullYear() - yil;
   const ayFarki = bugun.getMonth() - (ay - 1);
   if (ayFarki < 0 || (ayFarki === 0 && bugun.getDate() < gun)) yas--;
-  return { yas, kural: KURALLAR.find((k) => yas >= k.min && yas <= k.max) };
+  const dogumGunu = yas > 0 && ayFarki === 0 && bugun.getDate() === gun;
+  return { yas, dogumGunu, kural: KURALLAR.find((k) => yas >= k.min && yas <= k.max) };
 }
 
-if (typeof module !== 'undefined') module.exports = { KURALLAR, kontrolEt };
+// Bugün her kurala giren doğum tarihleri: ilk ve son gün dahil. Açık uç null olur.
+function araliklar(bugun = new Date()) {
+  const [y, a, g] = [bugun.getFullYear(), bugun.getMonth(), bugun.getDate()];
+  // Bugün en az `yas` yaşında olanların en geç doğum günü. 29 Şubat, artık olmayan yılda 28 Şubat olur.
+  const sonGun = (yas, ek = 0) => {
+    const d = new Date(y - yas, a, g);
+    return d.getMonth() === a ? new Date(y - yas, a, g + ek) : new Date(y - yas, a, 28 + ek);
+  };
+  return KURALLAR.map((kural) => ({
+    kural,
+    ilk: kural.max === Infinity ? null : sonGun(kural.max + 1, 1),
+    son: kural.min === 0 ? null : sonGun(kural.min),
+  }));
+}
+
+if (typeof module !== 'undefined') module.exports = { KURALLAR, kontrolEt, araliklar };

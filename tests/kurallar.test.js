@@ -1,7 +1,7 @@
 // Çalıştır: node --test tests/
 const test = require('node:test');
 const assert = require('node:assert');
-const { kontrolEt } = require('../kurallar.js');
+const { kontrolEt, araliklar } = require('../kurallar.js');
 
 const bugun = new Date(2026, 11, 29, 14, 0);
 const renk = (g, a, y, b = bugun) => kontrolEt(g, a, y, b).kural.kod;
@@ -37,4 +37,22 @@ test('geçersiz ve gelecek tarihler reddedilir', () => {
   for (const [g, a, y] of [[31, 2, 2020], [29, 2, 2021], [0, 1, 2020], [1, 13, 2020], [1, 1, 20], [30, 12, 2026]]) {
     assert.ok(kontrolEt(g, a, y, bugun).hata, `${g}.${a}.${y}`);
   }
+});
+
+test('tablo aralıkları tek tek hesapla aynı sonucu verir', () => {
+  for (const [y, a, g] of [[2026, 12, 29], [2027, 1, 1], [2027, 2, 28], [2027, 3, 1], [2028, 2, 28], [2028, 2, 29], [2028, 3, 1]]) {
+    const b = new Date(y, a - 1, g, 14), tablo = araliklar(b);
+    for (let d = new Date(y - 14, 0, 1); d <= b; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+      const uyan = tablo.filter((s) => (!s.ilk || d >= s.ilk) && (!s.son || d <= s.son));
+      assert.equal(uyan.length, 1, `${b} ${d}`);
+      assert.equal(uyan[0].kural, kontrolEt(d.getDate(), d.getMonth() + 1, d.getFullYear(), b).kural);
+    }
+  }
+});
+
+test('doğum günü yalnızca gününde kutlanır', () => {
+  assert.equal(kontrolEt(29, 12, 2020, bugun).dogumGunu, true);
+  assert.equal(kontrolEt(28, 12, 2020, bugun).dogumGunu, false);
+  assert.equal(kontrolEt(29, 11, 2020, bugun).dogumGunu, false);
+  assert.equal(kontrolEt(29, 12, 2026, bugun).dogumGunu, false);
 });
