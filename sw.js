@@ -1,6 +1,6 @@
 // Simge değişirse dosya adını da değiştirin: telefonlar eski adı önbellekten okur.
 // Önce ağ, olmazsa kayıtlı kopya: kural değişikliği hemen ulaşır, internetsiz de çalışır.
-const ONBELLEK = 'bileklik-v8';
+const ONBELLEK = 'bileklik-v9';
 const DOSYALAR = ['./', 'index.html', 'kurallar.js', 'manifest.webmanifest',
   'icons/logo.png', 'icons/yazi.png', 'icons/bileklik-180.png', 'icons/bileklik-192.png', 'icons/bileklik-512.png'];
 
