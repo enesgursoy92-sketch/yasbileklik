@@ -123,22 +123,6 @@
 
   #kutlama { font-size: 20px; font-weight: 800; margin-top: 14px; padding: 8px 18px; border-radius: 99px; background: #fff; color: #1d2740; }
 
-  #tabloAc { margin-top: 8px; height: 36px; padding: 0 14px; border-radius: 99px; background: rgb(255 255 255 / .18); font-size: 15px; font-weight: 700; }
-  #tabloAc:active { background: rgb(255 255 255 / .34); }
-  #tablo { width: 100%; max-width: 472px; margin: auto auto 0; border: 0; border-radius: 28px 28px 0 0; background: var(--zemin); color: var(--koyu);
-    max-height: 94%; padding: 20px 16px calc(env(safe-area-inset-bottom) + 16px); }
-  #tablo::backdrop { background: rgb(8 13 23 / .55); }
-  #tablo[open] { animation: yuksel .38s var(--yumusak); }
-  #tablo h2 { text-align: center; margin-bottom: 2px; }
-  #tablo p { text-align: center; font-size: 15px; margin-bottom: 14px; }
-  #tablo li { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 16px; margin-bottom: 6px;
-    border-radius: 16px; background: var(--renk); color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; }
-  #tablo li.sari { color: #1a1a1a; }
-  #tablo li b { display: block; font-size: 18px; }
-  #tablo li span:last-child { text-align: right; white-space: pre-line; }
-  #tabloKapat { width: 100%; height: 56px; margin-top: 8px; border-radius: 20px; background: var(--kart); font-size: 20px; font-weight: 800; }
-
-  @keyframes yuksel { from { transform: translateY(100%); } }
   @keyframes zipla { from { transform: translateY(35%) scale(.6); opacity: .3; } }
   @keyframes salla { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
   @keyframes dalga { from { opacity: .28; } to { transform: scale(12); opacity: 0; } }
@@ -148,18 +132,14 @@
   .giris { animation: cik .5s .12s var(--yumusak) backwards; }
   .tuslar { animation: cik .5s .2s var(--yumusak) backwards; }
 
-  @media (max-height: 600px) { #tablo { padding-top: 12px; } #tablo p { font-size: 13px; margin-bottom: 8px; } #tablo li { padding: 5px 14px; margin-bottom: 5px; } #tabloKapat { height: 46px; margin-top: 4px; } .bileklik { width: 26vh; } #yas { margin-top: 8px; } }
+  @media (max-height: 600px) { .bileklik { width: 26vh; } #yas { margin-top: 8px; } }
   @media (max-height: 480px) {
-    #tablo { max-width: 640px; }
-    #tablo h2 { display: block; }
-    #tabloListe { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px; }
     .yok #renk { font-size: 40px; }
     header { padding-top: 6px; padding-bottom: 6px; border-radius: 0 0 18px 18px; }
     header .logo { width: 46px; }
     h1 { font-size: 16px; }
     #bugun { font-size: 13px; margin-top: 0; }
     .ust div { display: flex; align-items: center; gap: 12px; }
-    #tabloAc { margin: 0; }
     #kutlama { font-size: 16px; margin-top: 4px; padding: 4px 14px; }
     .govde { padding-top: 4px; padding-bottom: 8px; }
     h2, .bileklik { display: none; }
@@ -186,7 +166,6 @@
       <div>
         <h1>Bileklik Kontrol</h1>
         <p id="bugun"></p>
-        <button id="tabloAc">Renk tablosu</button>
       </div>
     </div>
   </header>
@@ -235,13 +214,6 @@
   <button id="yeni">Yeni misafir</button>
   <button id="duzelt">Tarihi düzelt</button>
 </section>
-
-<dialog id="tablo" aria-labelledby="tabloBaslik">
-  <h2 id="tabloBaslik">Renk tablosu</h2>
-  <p id="tabloGun"></p>
-  <ul id="tabloListe"></ul>
-  <button id="tabloKapat">Kapat</button>
-</dialog>
 
 <script src="kurallar.js"></script>
 <script>
@@ -388,28 +360,10 @@ const erken = () => performance.now() - acildi < 400;
 $('yeni').addEventListener('click', () => { if (!erken()) yeniMisafir(); });
 $('duzelt').addEventListener('click', () => { if (!erken()) { sil(); giriseDon(); } });
 document.addEventListener('keydown', (e) => {
-  if (sonucAcik || $('tablo').open) return;
+  if (sonucAcik) return;
   if (/^[0-9]$/.test(e.key)) rakamGir(e.key);
   else if (e.key === 'Backspace') sil();
 });
-const gunYaz = (d) => d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-$('tabloAc').addEventListener('click', () => {
-  $('tabloGun').textContent = `Bugün (${gunYaz(new Date())}) geçerli doğum tarihleri`;
-  $('tabloListe').replaceChildren(...araliklar().map(({ kural, ilk, son }) => {
-    const li = document.createElement('li'), sol = document.createElement('span'), ad = document.createElement('b'), sag = document.createElement('span');
-    li.className = kural.kod;
-    ad.textContent = kural.ad;
-    sol.append(ad, kural.grup);
-    sag.textContent = !son ? `${gunYaz(ilk)}\nve sonrası` : !ilk ? `${gunYaz(son)}\nve öncesi` : `${gunYaz(ilk)} –\n${gunYaz(son)}`;
-    li.append(sol, sag);
-    return li;
-  }));
-  $('tablo').showModal();
-  $('tablo').scrollTop = 0;
-});
-$('tabloKapat').addEventListener('click', () => $('tablo').close());
-$('tablo').addEventListener('click', (e) => { if (e.target === $('tablo')) $('tablo').close(); });
-
 // Kullanılırken ekran kapanmaz. 2 dakika dokunulmazsa eski misafirin tarihi silinir ve telefon normal uykusuna döner.
 const BEKLEME = 120000;
 let kilit = null, sayac = 0;
@@ -425,7 +379,6 @@ async function uyanikTut() {
 }
 function bosta() {
   kilit?.release?.();
-  $('tablo').close();
   yeniMisafir();
 }
 document.addEventListener('pointerdown', uyanikTut);
