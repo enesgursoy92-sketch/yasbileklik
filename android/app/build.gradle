@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' version '8.7.3' }
+
+android {
+    namespace 'com.vialand.bileklik'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.vialand.bileklik'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // İmza anahtarı depoya konmaz. Güncellemeler hep aynı anahtarla imzalanmalı, yoksa telefon kabul etmez.
+    signingConfigs {
+        yayin {
+            if (System.getenv('BILEKLIK_ANAHTAR')) {
+                storeFile file(System.getenv('BILEKLIK_ANAHTAR'))
+                storePassword System.getenv('BILEKLIK_SIFRE')
+                keyAlias 'bileklik'
+                keyPassword System.getenv('BILEKLIK_SIFRE')
+            }
+        }
+    }
+    buildTypes { release { signingConfig System.getenv('BILEKLIK_ANAHTAR') ? signingConfigs.yayin : null } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('site')
+}
+
+// İnternetsiz ilk açılış için sitenin kopyası APK içine girer.
+def site = tasks.register('site', Sync) {
+    from('../..') { include 'index.html', 'kurallar.js', 'manifest.webmanifest', 'sw.js', 'icons/**' }
+    into layout.buildDirectory.dir('site/site')
+}
+tasks.named('preBuild') { dependsOn site }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zemin">#0E1522</color>
+    <color name="marka">#00507F</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/zemin</item>
+        <item name="android:statusBarColor">@color/marka</item>
+        <item name="android:navigationBarColor">@color/zemin</item>
+    </style>
+</resources>
